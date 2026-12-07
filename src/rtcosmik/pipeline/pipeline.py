@@ -149,6 +149,12 @@ class PipelineProcess(Process):
 
         try:
             while not self.stop_event.is_set():
+                    # Sleep until every camera has a new frame: checking without a pause
+                    # kept one core busy and copied the frame of the camera that was ahead.
+                    # 0.2 ms between checks adds about 0.1 ms to the body latency.
+                    if any(counter.value <= last for counter, last in zip(self.frame_counters, self.last_frame_counters)):
+                        time.sleep(0.0002)
+                        continue
                     frames = []
                     new_counters = []
                     capture_timestamps = []
